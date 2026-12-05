@@ -2,6 +2,7 @@ import { el, type App, type Screen, type ScreenId } from '../app';
 import type { GameScene } from '../render/scene';
 import { OfflineRace } from '../game/offlineRace';
 import { DEFAULT_TRACK } from '../track/tracks';
+import { CAR_MODELS, loadCarChoice, saveCarChoice } from '../render/carModels';
 
 // Landing/lobby are B0 placeholders until B3. Race = B1 offline driving; full HUD in B5.
 
@@ -13,6 +14,28 @@ function button(label: string, onClick: () => void) {
   return el('button', { textContent: label, onclick: onClick });
 }
 
+/** Car choice chips; the pick is remembered in this browser. */
+function carPicker() {
+  let current = loadCarChoice();
+  const wrap = el('div', { className: 'car-picker', role: 'radiogroup' });
+  wrap.setAttribute('aria-label', 'Car');
+  const chips = CAR_MODELS.map((c) => {
+    const b = el('button', { className: 'chip', type: 'button', textContent: c.name });
+    b.setAttribute('role', 'radio');
+    b.onclick = () => {
+      current = c.id;
+      saveCarChoice(c.id);
+      sync();
+    };
+    return [c.id, b] as const;
+  });
+  const sync = () =>
+    chips.forEach(([id, b]) => b.setAttribute('aria-checked', String(id === current)));
+  sync();
+  wrap.append(el('span', { className: 'picker-label', textContent: 'Car' }), ...chips.map(([, b]) => b));
+  return wrap;
+}
+
 export function createScreens(scene: GameScene) {
   return (app: App): Record<ScreenId, Screen> => ({
     landing: {
@@ -21,6 +44,7 @@ export function createScreens(scene: GameScene) {
           panel(
             'Chaitech Horizon',
             el('p', { textContent: 'Arcade racing for 1–4 players.' }),
+            carPicker(),
             button('Create room', () => app.go('lobby')),
             button('Drive offline', () => app.go('race')),
           ),
@@ -57,10 +81,15 @@ export function createScreens(scene: GameScene) {
             el('div', { className: 'hud-menu' }, button('Menu', () => app.go('landing'))),
           );
           const speedNum = speed.querySelector('b')!;
-          race = new OfflineRace(scene, DEFAULT_TRACK, (h) => {
-            speedNum.textContent = String(h.speedKmh);
-            off.hidden = !h.offTrack;
-          });
+          race = new OfflineRace(
+            scene,
+            DEFAULT_TRACK,
+            (h) => {
+              speedNum.textContent = String(h.speedKmh);
+              off.hidden = !h.offTrack;
+            },
+            loadCarChoice(),
+          );
           race.start();
           onEsc = (e) => {
             if (e.code === 'Escape') app.go('landing');

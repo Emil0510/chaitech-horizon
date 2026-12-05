@@ -61,5 +61,8 @@ Goal: good-looking, responsive 3D game in the browser.
 - Spline: uniform Catmull-Rom, 16 samples per waypoint segment; checkpoint gate i sits at sample `checkpoints[i] * 16`. Client mesh uses this, so server must sample the same way or gates and edges won't line up.
 - Temp physics tunables in `client/src/sim/tempPhysics.ts` (`CAR`) feel OK as a starting point: 40 m/s top speed, 18 m/s² accel, grip 8/s, 6 m grass before the barrier. Feel free to copy into `shared/src/constants.ts`.
 
+## Car choice (contract request)
+Players pick a car on the landing screen (`client/src/render/carModels.ts`: muscle, saloon, sport-sedan, offroader, formula). Cosmetic only, same physics. For B3, please add `car: string` to `PlayerInfo` and accept it in `room:create` / `room:join` so other players see the right model.
+
 ## Needs from Dev A
 Contract (A0), `stepCar` (A1), checkpoint logic (A2), snapshots (A3), fake latency (A4).

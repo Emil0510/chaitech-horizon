@@ -114,3 +114,28 @@ button:hover { background: #f05a3f; }
 
 .net-status[data-status='online'] { color: #7dff9a; }
 .net-status[data-status='offline'] { color: #ffb36b; }
+
+
+.car-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 10px;
+  max-width: 340px;
+}
+
+.picker-label { width: 100%; font-size: 12px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.chip {
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.chip:hover { background: rgba(255, 255, 255, 0.16); }
+
+.chip[aria-checked='true'] { background: #e0452b; border-color: #e0452b; }

@@ -15,20 +15,23 @@ export function loadModel(path: string): Promise<GLTF> {
 }
 
 // ---- Car paint ----
-// Kenney car-kit models share one palette texture. The race car's paint lives in one
-// 32x128 px block of the 512x512 colormap; we recolour just that block per player slot,
-// keeping each pixel's brightness so the gradient shading survives.
-const PAINT_BLOCK = { x: 416, y: 128, w: 32, h: 128 };
-const PAINT_REF_LUMA = luma(230, 96, 72); // a mid pixel of the original red paint
-
+// Kenney car-kit models share one palette texture. Each model's paint lives in one
+// 32x128 px block (column `cell`, rows 128-255) of the 512x512 colormap; we recolour just
+// that block per player colour, keeping each texel's brightness relative to the block's
+// middle so the gradient shading survives.
 function luma(r: number, g: number, b: number) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-const paintCache = new Map<number, Promise<THREE.Texture>>();
+const paintCache = new Map<string, Promise<THREE.Texture>>();
 
-export function paintedColormap(source: THREE.Texture, color: number): Promise<THREE.Texture> {
-  let p = paintCache.get(color);
+export function paintedColormap(
+  source: THREE.Texture,
+  color: number,
+  cell: number,
+): Promise<THREE.Texture> {
+  const key = `${cell}:${color}`;
+  let p = paintCache.get(key);
   if (!p) {
     p = Promise.resolve().then(() => {
       const img = source.image as HTMLImageElement | ImageBitmap;
@@ -37,16 +40,21 @@ export function paintedColormap(source: THREE.Texture, color: number): Promise<T
       canvas.height = img.height;
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(img, 0, 0);
-      const { x, y, w, h } = PAINT_BLOCK;
+      const unit = img.width / 16; // 32 px on the 512 px map
+      const x = cell * unit;
+      const y = img.height / 4;
+      const w = unit;
+      const h = img.height / 4;
       const data = ctx.getImageData(x, y, w, h);
+      const d = data.data;
+      const mid = ((h / 2) * w + w / 2) * 4;
+      const refLuma = luma(d[mid], d[mid + 1], d[mid + 2]) || 1;
       const c = new THREE.Color(color);
       const tr = c.r * 255;
       const tg = c.g * 255;
       const tb = c.b * 255;
-      const d = data.data;
       for (let i = 0; i < d.length; i += 4) {
-        // relative brightness of this texel vs the paint's reference shade
-        const k = luma(d[i], d[i + 1], d[i + 2]) / PAINT_REF_LUMA;
+        const k = luma(d[i], d[i + 1], d[i + 2]) / refLuma;
         d[i] = Math.min(255, tr * k);
         d[i + 1] = Math.min(255, tg * k);
         d[i + 2] = Math.min(255, tb * k);
@@ -59,7 +67,7 @@ export function paintedColormap(source: THREE.Texture, color: number): Promise<T
       tex.minFilter = source.minFilter;
       return tex;
     });
-    paintCache.set(color, p);
+    paintCache.set(key, p);
   }
   return p;
 }

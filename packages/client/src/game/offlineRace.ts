@@ -35,9 +35,10 @@ export class OfflineRace {
     private scene: GameScene,
     private track: Track,
     private onHud: (h: OfflineHud) => void,
+    carId?: string,
     slot = 0,
   ) {
-    this.car = new CarMesh(slot);
+    this.car = new CarMesh(slot, carId);
     this.cam = new ChaseCamera(scene.camera);
     const g = gridSlot(track, slot);
     this.curr = { id: 'local', x: g.x, z: g.z, heading: g.heading, speed: 0, lateral: 0, lap: 0, cp: 1 };

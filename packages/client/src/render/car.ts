@@ -1,13 +1,10 @@
 import * as THREE from 'three';
 import { loadModel, paintedColormap } from './assets';
+import { carModel, type CarModel } from './carModels';
 
-// Player car: Kenney "race" model (car-kit, CC0), repainted per slot. Faces +z (heading 0).
+// Player car: a Kenney car-kit model (CC0, see carModels.ts), repainted per slot. Faces +z.
 // A box car shows until the model has loaded (or if loading fails).
 export const SLOT_COLORS = [0xe0452b, 0x2b7de0, 0xf2c014, 0x2bc46a];
-
-/** Kenney race car is 1.2 x 2.56 m; scale up to roughly 1.8 x 3.8 m to match CAR.carRadius. */
-const MODEL_SCALE = 1.5;
-const MODEL_PATH = 'car/race.glb';
 
 export class CarMesh {
   readonly root = new THREE.Group();
@@ -19,18 +16,19 @@ export class CarMesh {
   private roll = 0;
   private pitch = 0;
 
-  constructor(slot: number) {
+  constructor(slot: number, carId?: string) {
     const color = SLOT_COLORS[slot % SLOT_COLORS.length];
+    const def = carModel(carId);
     this.body = placeholderBody(color);
     this.root.add(this.body);
-    loadModel(MODEL_PATH)
-      .then((gltf) => this.useModel(gltf.scene, color))
+    loadModel(def.file)
+      .then((gltf) => this.useModel(gltf.scene, color, def))
       .catch((err) => console.warn('[car] model failed, keeping placeholder', err));
   }
 
-  private async useModel(source: THREE.Object3D, color: number) {
+  private async useModel(source: THREE.Object3D, color: number, def: CarModel) {
     const model = source.clone(true);
-    model.scale.setScalar(MODEL_SCALE);
+    model.scale.setScalar(def.scale);
     let map: THREE.Texture | null = null;
     model.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -40,7 +38,7 @@ export class CarMesh {
       }
     });
     if (map) {
-      const painted = await paintedColormap(map, color);
+      const painted = await paintedColormap(map, color, def.paintCell);
       model.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
@@ -58,12 +56,15 @@ export class CarMesh {
       return;
     }
     for (const w of wheels) w.rotation.order = 'YXZ'; // steer (y) then spin (x)
+    // loose body parts (e.g. the Muscle GT spoiler) should roll/pitch with the body
+    const spoiler = model.getObjectByName('spoiler');
+    if (spoiler) body.attach(spoiler);
     this.root.remove(this.body);
     this.root.add(model);
     this.body = body;
     this.wheels = wheels;
     this.frontWheels = wheels.slice(0, 2);
-    this.wheelRadius = 0.3 * MODEL_SCALE;
+    this.wheelRadius = 0.3 * def.scale;
   }
 
   /** Visual-only animation: wheel spin, steer angle, body roll/pitch. */

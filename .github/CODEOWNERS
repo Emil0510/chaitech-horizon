@@ -1,0 +1,10 @@
+# Replace the placeholders with real GitHub usernames.
+# Dev A: server, netcode, shared simulation. Dev B: client, rendering, UI, tracks.
+# Every change to packages/shared (the contract) needs BOTH devs (see docs/plans/README.md).
+
+*                   @DEV_A_GITHUB @DEV_B_GITHUB
+/packages/server/   @DEV_A_GITHUB
+/packages/shared/   @DEV_A_GITHUB @DEV_B_GITHUB
+/packages/client/   @DEV_B_GITHUB
+/assets/            @DEV_B_GITHUB
+/tracks/            @DEV_B_GITHUB

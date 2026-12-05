@@ -4,24 +4,24 @@ Folders: `packages/client`, `assets/`, `tracks/`.
 Goal: good-looking, responsive 3D game in the browser.
 
 ## B0 Client scaffold
-- [ ] `packages/client`: Vite + TS + Three.js, imports `@chaitech/shared`
-- [ ] Dev server on :5173 with `--host` for LAN, socket connects to `location.hostname:3000`
-- [ ] Basic app shell: scenes/screens switcher (landing, lobby, race, results)
+- [x] `packages/client`: Vite + TS + Three.js (uses `src/shared-stub` until `@chaitech/shared` lands)
+- [x] Dev server on :5173 with `--host` for LAN, socket connects to `location.hostname:3000`
+- [x] Basic app shell: scenes/screens switcher (landing, lobby, race, results)
 - Done when: page opens and logs `hello` from the server (needs A0).
 
 ## B1 Offline driving (no server needed)
-- [ ] Three.js scene: ground, lights, sky/fog, resize handling
-- [ ] Load Kenney car glTF (credit in README), colour per player slot
-- [ ] Keyboard input sampler (WASD/arrows) producing `InputFrame`
-- [ ] Drive with shared `stepCar` locally
-- [ ] Chase camera with smoothing, speed-based FOV
+- [x] Three.js scene: ground, lights, sky/fog, resize handling
+- [ ] Load Kenney car glTF (credit in README), colour per player slot. *Placeholder low-poly box car with slot colours done; glTF pending.*
+- [x] Keyboard input sampler (WASD/arrows) producing `InputFrame` (steer ramps in/out)
+- [x] Drive with `stepCar` locally: *temporary copy in `client/src/sim/tempPhysics.ts`, swap for shared A1*
+- [x] Chase camera with smoothing, speed-based FOV
 - Done when: a car drives around a plain plane, feels fun. Report feel feedback to Dev A.
 
 ## B2 Track
-- [ ] Author `tracks/track01.json` (waypoints, width, checkpoints, start grid) per `TrackDef`
-- [ ] Build track ribbon mesh from spline (road, edges/kerbs, grass)
-- [ ] Props from Kenney (trees, barriers), keep low-poly
-- [ ] Debug overlay: show checkpoints, waypoints, collision edge (toggle key)
+- [x] Author `tracks/track01.json` (waypoints, width, checkpoints, start grid) per `TrackDef`
+- [x] Build track ribbon mesh from spline (road, edges/kerbs, grass, barrier walls, start line)
+- [ ] Props from Kenney (trees, barriers), keep low-poly. *Procedural low-poly trees for now.*
+- [x] Debug overlay: show checkpoints, waypoints, collision edge (toggle with the backquote key)
 - Done when: Dev A can load the same JSON in tests and in server.
 
 ## B3 Networked rendering
@@ -54,6 +54,12 @@ Goal: good-looking, responsive 3D game in the browser.
 - [ ] Name tags above cars
 - [ ] Second track
 - [ ] Performance: 60 fps on laptop, check draw calls
+
+## B1 notes for Dev A (contract + feel)
+- `CarState` needs `lateral` (sideways velocity) for drift; added to the client stub. Please add it to `shared/src/types.ts`.
+- `TrackDef` in the stub has a `grid` block (`firstRowOffset`, `rowSpacing`, `columnOffset`); `tracks/track01.json` uses it.
+- Spline: uniform Catmull-Rom, 16 samples per waypoint segment; checkpoint gate i sits at sample `checkpoints[i] * 16`. Client mesh uses this, so server must sample the same way or gates and edges won't line up.
+- Temp physics tunables in `client/src/sim/tempPhysics.ts` (`CAR`) feel OK as a starting point: 40 m/s top speed, 18 m/s² accel, grip 8/s, 6 m grass before the barrier. Feel free to copy into `shared/src/constants.ts`.
 
 ## Needs from Dev A
 Contract (A0), `stepCar` (A1), checkpoint logic (A2), snapshots (A3), fake latency (A4).

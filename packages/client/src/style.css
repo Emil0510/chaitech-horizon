@@ -54,7 +54,53 @@ button {
 
 button:hover { background: #f05a3f; }
 
-#ui[data-screen='race'] { place-items: start end; padding: 16px; }
+#ui[data-screen='race'] { display: block; pointer-events: none; }
+
+.hud {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.speed {
+  font-size: 18px;
+  opacity: 0.9;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.speed b { font-size: 54px; font-variant-numeric: tabular-nums; }
+
+.tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.off-track { background: #c98a1b; }
+
+.hud-help {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  opacity: 0.75;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.hud-menu { position: absolute; right: 16px; top: 16px; pointer-events: auto; }
+
+@media (max-width: 600px) {
+  .hud-help { white-space: normal; text-align: center; width: calc(100% - 32px); }
+}
 
 .net-status {
   position: fixed;

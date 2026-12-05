@@ -1,7 +1,9 @@
 import { el, type App, type Screen, type ScreenId } from '../app';
 import type { GameScene } from '../render/scene';
+import { OfflineRace } from '../game/offlineRace';
+import { DEFAULT_TRACK } from '../track/tracks';
 
-// B0 placeholders. Real landing/lobby come in B3, race HUD + results in B5.
+// Landing/lobby are B0 placeholders until B3. Race = B1 offline driving; full HUD in B5.
 
 function panel(title: string, ...children: (Node | string)[]) {
   return el('div', { className: 'panel' }, el('h1', { textContent: title }), ...children);
@@ -37,21 +39,41 @@ export function createScreens(scene: GameScene) {
         );
       },
     },
-    race: {
-      enter(root) {
-        scene.start();
-        root.append(
-          el(
-            'div',
-            { className: 'hud' },
-            button('Finish (debug)', () => app.go('results')),
-          ),
-        );
-      },
-      leave() {
-        scene.stop();
-      },
-    },
+    race: (() => {
+      let race: OfflineRace | undefined;
+      let onEsc: ((e: KeyboardEvent) => void) | undefined;
+      return {
+        enter(root: HTMLElement) {
+          const speed = el('div', { className: 'speed' }, el('b', { textContent: '0' }), ' km/h');
+          const off = el('div', { className: 'tag off-track', textContent: 'OFF TRACK' });
+          off.hidden = true;
+          root.append(
+            el('div', { className: 'hud' }, speed, off),
+            el(
+              'div',
+              { className: 'hud-help' },
+              'WASD / arrows to drive · ` debug overlay · Esc menu',
+            ),
+            el('div', { className: 'hud-menu' }, button('Menu', () => app.go('landing'))),
+          );
+          const speedNum = speed.querySelector('b')!;
+          race = new OfflineRace(scene, DEFAULT_TRACK, (h) => {
+            speedNum.textContent = String(h.speedKmh);
+            off.hidden = !h.offTrack;
+          });
+          race.start();
+          onEsc = (e) => {
+            if (e.code === 'Escape') app.go('landing');
+          };
+          window.addEventListener('keydown', onEsc);
+        },
+        leave() {
+          race?.stop();
+          race = undefined;
+          if (onEsc) window.removeEventListener('keydown', onEsc);
+        },
+      };
+    })(),
     results: {
       enter(root) {
         root.append(

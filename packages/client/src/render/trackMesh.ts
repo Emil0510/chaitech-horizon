@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { pointAt, queryTrack, type Track } from '../track/geometry';
 import { CAR } from '../sim/tempPhysics';
+import { instanceModel, type Placement } from './assets';
 
 // Builds the visible track from the same samples the physics uses:
-// road ribbon, red/white kerbs, low barrier walls, start/finish line, low-poly trees.
+// road ribbon, red/white kerbs, low barrier walls, start/finish line, Kenney scenery.
 const KERB_WIDTH = 1.2;
 const WALL_HEIGHT = 0.9;
 
@@ -82,43 +83,49 @@ function rng(seed: number) {
   };
 }
 
-function trees(track: Track, count: number) {
-  const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 1.6, 6);
-  const leafGeo = new THREE.ConeGeometry(1.6, 3.6, 7);
-  const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x6b4a2b }), count);
-  const leaves = new THREE.InstancedMesh(
-    leafGeo,
-    new THREE.MeshStandardMaterial({ color: 0x2f7a3a, flatShading: true }),
-    count,
-  );
-  trunks.castShadow = leaves.castShadow = true;
+// Kenney nature-kit (CC0) models scattered outside the barrier. [path, base scale, share]
+const SCENERY: [string, number, number][] = [
+  ['nature/tree_pineDefaultA.glb', 5, 0.24],
+  ['nature/tree_pineRoundA.glb', 5, 0.16],
+  ['nature/tree_default.glb', 5.5, 0.14],
+  ['nature/tree_oak.glb', 5.5, 0.12],
+  ['nature/tree_detailed.glb', 5, 0.1],
+  ['nature/plant_bushLarge.glb', 6, 0.1],
+  ['nature/plant_bushDetailed.glb', 6, 0.06],
+  ['nature/rock_largeA.glb', 4, 0.04],
+  ['nature/rock_largeC.glb', 4, 0.04],
+];
+
+/** Group fills in once the models load; placement is deterministic so all clients match. */
+function scenery(track: Track, count: number) {
+  const group = new THREE.Group();
+  group.name = 'scenery';
   const rand = rng(1234);
   const keepOut = track.halfWidth + CAR.barrierMargin + 4;
-  const m = new THREE.Matrix4();
+  const buckets: Placement[][] = SCENERY.map(() => []);
   let placed = 0;
   for (let tries = 0; placed < count && tries < count * 20; tries++) {
-    const x = (rand() - 0.5) * 320;
-    const z = (rand() - 0.5) * 260;
+    const x = (rand() - 0.5) * 340;
+    const z = (rand() - 0.5) * 280;
+    const pick = rand();
+    const rotY = rand() * Math.PI * 2;
+    const jitter = 0.75 + rand() * 0.5;
     if (queryTrack(track, x, z).dist < keepOut) continue;
-    const s = 0.7 + rand() * 0.8;
-    m.compose(
-      new THREE.Vector3(x, 0.8 * s, z),
-      new THREE.Quaternion(),
-      new THREE.Vector3(s, s, s),
-    );
-    trunks.setMatrixAt(placed, m);
-    m.compose(
-      new THREE.Vector3(x, (1.6 + 1.8) * s, z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI),
-      new THREE.Vector3(s, s, s),
-    );
-    leaves.setMatrixAt(placed, m);
+    let acc = 0;
+    let k = 0;
+    for (; k < SCENERY.length - 1; k++) {
+      acc += SCENERY[k][2];
+      if (pick < acc) break;
+    }
+    buckets[k].push({ x, z, rotY, scale: SCENERY[k][1] * jitter });
     placed++;
   }
-  trunks.count = leaves.count = placed;
-  const g = new THREE.Group();
-  g.add(trunks, leaves);
-  return g;
+  SCENERY.forEach(([path], k) => {
+    instanceModel(path, buckets[k])
+      .then((g) => group.add(g))
+      .catch((err) => console.warn('[scenery] failed to load', path, err));
+  });
+  return group;
 }
 
 export function buildTrackMesh(track: Track): THREE.Group {
@@ -139,6 +146,6 @@ export function buildTrackMesh(track: Track): THREE.Group {
   g.add(strip(track, wallAt, wallAt, 0, wall, true));
   g.add(strip(track, -wallAt, -wallAt, 0, wall, true));
   g.add(startLine(track));
-  g.add(trees(track, 140));
+  g.add(scenery(track, 220));
   return g;
 }

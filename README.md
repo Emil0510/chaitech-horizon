@@ -52,4 +52,4 @@ Health check: open http://localhost:3000 (shows rooms/players count).
 - [Glossary](docs/glossary.md)
 
 ## Credits
-Car and track props: [Kenney](https://kenney.nl) low-poly packs (CC0).
+- 3D models: [Car Kit](https://kenney.nl/assets/car-kit) and [Nature Kit](https://kenney.nl/assets/nature-kit) by [Kenney](https://www.kenney.nl) (CC0). License files in `packages/client/public/models/`.

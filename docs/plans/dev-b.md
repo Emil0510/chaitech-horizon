@@ -11,7 +11,7 @@ Goal: good-looking, responsive 3D game in the browser.
 
 ## B1 Offline driving (no server needed)
 - [x] Three.js scene: ground, lights, sky/fog, resize handling
-- [ ] Load Kenney car glTF (credit in README), colour per player slot. *Placeholder low-poly box car with slot colours done; glTF pending.*
+- [x] Load Kenney car glTF (credit in README), colour per player slot (palette block recoloured per slot)
 - [x] Keyboard input sampler (WASD/arrows) producing `InputFrame` (steer ramps in/out)
 - [x] Drive with `stepCar` locally: *temporary copy in `client/src/sim/tempPhysics.ts`, swap for shared A1*
 - [x] Chase camera with smoothing, speed-based FOV
@@ -20,7 +20,7 @@ Goal: good-looking, responsive 3D game in the browser.
 ## B2 Track
 - [x] Author `tracks/track01.json` (waypoints, width, checkpoints, start grid) per `TrackDef`
 - [x] Build track ribbon mesh from spline (road, edges/kerbs, grass, barrier walls, start line)
-- [ ] Props from Kenney (trees, barriers), keep low-poly. *Procedural low-poly trees for now.*
+- [x] Props from Kenney (nature-kit trees, bushes, rocks, instanced), keep low-poly
 - [x] Debug overlay: show checkpoints, waypoints, collision edge (toggle with the backquote key)
 - Done when: Dev A can load the same JSON in tests and in server.
 

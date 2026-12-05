@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #fff;
+  background: #10141c;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+#ui > * { pointer-events: auto; }
+
+.panel {
+  min-width: 300px;
+  padding: 28px 32px;
+  border-radius: 14px;
+  background: rgba(16, 20, 28, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.panel h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: 0.02em; }
+.panel p { margin: 0 0 8px; opacity: 0.75; }
+
+button {
+  font: inherit;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #e0452b;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover { background: #f05a3f; }
+
+#ui[data-screen='race'] { place-items: start end; padding: 16px; }
+
+.net-status {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.net-status[data-status='online'] { color: #7dff9a; }
+.net-status[data-status='offline'] { color: #ffb36b; }

@@ -72,7 +72,8 @@ button:hover {
   background: #f05a3f;
 }
 
-#ui[data-screen='race'] {
+#ui[data-screen='race'],
+#ui[data-screen='race-offline'] {
   display: block;
   pointer-events: none;
 }
@@ -196,4 +197,120 @@ button:hover {
 .chip[aria-checked='true'] {
   background: #e0452b;
   border-color: #e0452b;
+}
+
+/* ---- rooms / lobby / results ---- */
+.text {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  width: 100%;
+}
+.text.code {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+select.text option {
+  color: #000;
+}
+.join-row {
+  display: flex;
+  gap: 8px;
+}
+.error {
+  background: #8f2a1f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.roomcode {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em;
+}
+.panel.lobby {
+  min-width: 360px;
+}
+ul.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+ul.players li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.pname {
+  flex: 1;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.dot.slot0 {
+  background: #e0452b;
+}
+.dot.slot1 {
+  background: #2b7de0;
+}
+.dot.slot2 {
+  background: #f2c014;
+}
+.dot.slot3 {
+  background: #2bc46a;
+}
+.tag.host {
+  background: #6a4fd1;
+}
+.tag.you {
+  background: #2b7de0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.banner {
+  position: absolute;
+  top: 28%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 96px;
+  font-weight: 900;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.clock {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+table.results {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 8px;
+}
+table.results th,
+table.results td {
+  padding: 6px 10px;
+  text-align: left;
+}
+table.results th {
+  opacity: 0.6;
+  font-weight: 600;
 }

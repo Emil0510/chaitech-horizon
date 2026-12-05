@@ -1,6 +1,6 @@
 // Minimal screen switcher: each screen mounts DOM into #ui and cleans up on leave.
 
-export type ScreenId = 'landing' | 'lobby' | 'race' | 'results';
+export type ScreenId = 'landing' | 'lobby' | 'race' | 'race-offline' | 'results';
 
 export interface Screen {
   enter(root: HTMLElement): void;

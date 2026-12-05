@@ -15,6 +15,7 @@ Simple 3D multiplayer arcade car racing game. Runs on localhost (and LAN). 2-4 p
 - [Architecture](docs/architecture.md)
 - [Netcode](docs/netcode.md)
 - [Roadmap](docs/roadmap.md)
+- [Team plan: Dev A / Dev B](docs/plans/README.md)
 - [Open questions](docs/open-questions.md)
 - [Decisions (ADRs)](docs/decisions/) (0001-0005)
 - [Glossary](docs/glossary.md)

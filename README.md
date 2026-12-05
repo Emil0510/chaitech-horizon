@@ -1,4 +1,4 @@
-# Lapdash
+# Chaitech Horizon
 
 Simple 3D multiplayer arcade car racing game. Runs on localhost (and LAN). 2-4 players, lap race, join by room code.
 
@@ -16,7 +16,7 @@ Simple 3D multiplayer arcade car racing game. Runs on localhost (and LAN). 2-4 p
 - [Netcode](docs/netcode.md)
 - [Roadmap](docs/roadmap.md)
 - [Open questions](docs/open-questions.md)
-- [Decisions (ADRs)](docs/decisions/)
+- [Decisions (ADRs)](docs/decisions/) (0001-0005)
 - [Glossary](docs/glossary.md)
 
 ## Run (planned)

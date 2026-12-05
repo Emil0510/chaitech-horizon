@@ -2,7 +2,7 @@
 
 ## Layout (planned)
 ```
-lapdash/
+chaitech-horizon/
   packages/
     shared/   types, constants, track data, car physics step (pure TS, no DOM/Node APIs)
     server/   Node + Socket.IO, rooms, game loop

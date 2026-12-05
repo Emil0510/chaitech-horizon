@@ -2,7 +2,7 @@
 
 ## Flow
 1. Landing: enter name, create room or join with 4-letter code.
-2. Lobby: list of players, host presses Start (min 2, or 1 for solo test).
+2. Lobby: list of players, host presses Start (min 1, solo allowed for testing).
 3. Countdown 3-2-1 (inputs locked).
 4. Race: 3 laps, first to finish wins. Others finish after; 30s timeout after first finisher.
 5. Results screen: positions + lap times. Host can Restart.

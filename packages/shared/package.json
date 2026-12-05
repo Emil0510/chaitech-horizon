@@ -1,0 +1,16 @@
+{
+  "name": "@chaitech/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contract + deterministic simulation shared by server and client. Pure TS: no DOM, no Node APIs.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  }
+}

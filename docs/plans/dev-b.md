@@ -4,24 +4,24 @@ Folders: `packages/client`, `assets/`, `tracks/`.
 Goal: good-looking, responsive 3D game in the browser.
 
 ## B0 Client scaffold
-- [ ] `packages/client`: Vite + TS + Three.js, imports `@chaitech/shared`
-- [ ] Dev server on :5173 with `--host` for LAN, socket connects to `location.hostname:3000`
-- [ ] Basic app shell: scenes/screens switcher (landing, lobby, race, results)
+- [x] `packages/client`: Vite + TS + Three.js, imports `@chaitech/shared`
+- [x] Dev server on :5173 with `--host` for LAN, socket connects to `location.hostname:3000`
+- [x] Basic app shell: scenes/screens switcher (landing, lobby, race, results)
 - Done when: page opens and logs `hello` from the server (needs A0).
 
 ## B1 Offline driving (no server needed)
-- [ ] Three.js scene: ground, lights, sky/fog, resize handling
-- [ ] Load Kenney car glTF (credit in README), colour per player slot
-- [ ] Keyboard input sampler (WASD/arrows) producing `InputFrame`
-- [ ] Drive with shared `stepCar` locally
-- [ ] Chase camera with smoothing, speed-based FOV
+- [x] Three.js scene: ground, lights, sky/fog, resize handling
+- [x] Load Kenney car glTF (credit in README), colour per player slot (palette block recoloured per slot)
+- [x] Keyboard input sampler (WASD/arrows) producing `InputFrame` (steer ramps in/out)
+- [x] Drive with shared `stepCar` locally (offline lap counting via shared `advanceProgress`)
+- [x] Chase camera with smoothing, speed-based FOV
 - Done when: a car drives around a plain plane, feels fun. Report feel feedback to Dev A.
 
 ## B2 Track
-- [ ] Author `tracks/track01.json` (waypoints, width, checkpoints, start grid) per `TrackDef`
-- [ ] Build track ribbon mesh from spline (road, edges/kerbs, grass)
-- [ ] Props from Kenney (trees, barriers), keep low-poly
-- [ ] Debug overlay: show checkpoints, waypoints, collision edge (toggle key)
+- [x] Author `tracks/track01.json` (waypoints, width, checkpoints, start grid) per `TrackDef`
+- [x] Build track ribbon mesh from spline (road, edges/kerbs, grass, barrier walls, start line)
+- [x] Props from Kenney (nature-kit trees, bushes, rocks, instanced), keep low-poly
+- [x] Debug overlay: show checkpoints, waypoints, collision edge (toggle with the backquote key)
 - Done when: Dev A can load the same JSON in tests and in server.
 
 ## B3 Networked rendering
@@ -54,6 +54,9 @@ Goal: good-looking, responsive 3D game in the browser.
 - [ ] Name tags above cars
 - [ ] Second track
 - [ ] Performance: 60 fps on laptop, check draw calls
+
+## Car choice (contract request)
+Players pick a car on the landing screen (`client/src/render/carModels.ts`: muscle, saloon, sport-sedan, offroader, formula). Cosmetic only, same physics. For B3, please add `car: string` to `PlayerInfo` and accept it in `room:create` / `room:join` so other players see the right model.
 
 ## Needs from Dev A
 Contract (A0), `stepCar` (A1), checkpoint logic (A2), snapshots (A3), fake latency (A4).

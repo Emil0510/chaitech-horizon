@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Track } from '../track/geometry';
+import type { Track } from '@chaitech/shared';
 import { buildTrackMesh } from './trackMesh';
 import { buildDebugOverlay } from './debugOverlay';
 

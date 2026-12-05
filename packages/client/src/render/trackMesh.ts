@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { pointAt, queryTrack, type Track } from '../track/geometry';
-import { CAR } from '../sim/tempPhysics';
+import { queryTrack, type Track } from '@chaitech/shared';
 import { instanceModel, type Placement } from './assets';
 
-// Builds the visible track from the same samples the physics uses:
+// Builds the visible track from the same spline samples the shared physics uses:
 // road ribbon, red/white kerbs, low barrier walls, start/finish line, Kenney scenery.
 const KERB_WIDTH = 1.2;
 const WALL_HEIGHT = 0.9;
@@ -21,8 +20,8 @@ function strip(
   const pos: number[] = [];
   const col: number[] = [];
   for (let i = 0; i < ss.length; i++) {
-    const a = ss[i];
-    const b = ss[(i + 1) % ss.length];
+    const a = ss[i]!;
+    const b = ss[(i + 1) % ss.length]!;
     const c = colorAt(i);
     const pa = (o: number, h: number) => [a.x - a.tz * o, h, a.z + a.tx * o];
     const pb = (o: number, h: number) => [b.x - b.tz * o, h, b.z + b.tx * o];
@@ -48,7 +47,7 @@ function strip(
 
 function startLine(track: Track) {
   const size = 1;
-  const cols = Math.round(track.def.width / size);
+  const cols = Math.round(track.width / size);
   const canvas = document.createElement('canvas');
   canvas.width = cols * 8;
   canvas.height = 16;
@@ -62,10 +61,10 @@ function startLine(track: Track) {
   tex.magFilter = THREE.NearestFilter;
   tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(track.def.width, 2 * size),
+    new THREE.PlaneGeometry(track.width, 2 * size),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
   );
-  const p = pointAt(track, 0);
+  const p = track.gates[0]!; // start/finish line
   // yaw to the driving direction first, then lay flat: local x (width) spans the road
   m.rotation.order = 'YXZ';
   m.rotation.y = Math.atan2(p.tx, p.tz);
@@ -101,7 +100,7 @@ function scenery(track: Track, count: number) {
   const group = new THREE.Group();
   group.name = 'scenery';
   const rand = rng(1234);
-  const keepOut = track.halfWidth + CAR.barrierMargin + 4;
+  const keepOut = track.barrierDist + 4;
   const buckets: Placement[][] = SCENERY.map(() => []);
   let placed = 0;
   for (let tries = 0; placed < count && tries < count * 20; tries++) {
@@ -110,18 +109,18 @@ function scenery(track: Track, count: number) {
     const pick = rand();
     const rotY = rand() * Math.PI * 2;
     const jitter = 0.75 + rand() * 0.5;
-    if (queryTrack(track, x, z).dist < keepOut) continue;
+    if (Math.abs(queryTrack(track, x, z).lateral) < keepOut) continue;
     let acc = 0;
     let k = 0;
     for (; k < SCENERY.length - 1; k++) {
-      acc += SCENERY[k][2];
+      acc += SCENERY[k]![2];
       if (pick < acc) break;
     }
-    buckets[k].push({ x, z, rotY, scale: SCENERY[k][1] * jitter });
+    buckets[k]!.push({ x, z, rotY, scale: SCENERY[k]![1] * jitter });
     placed++;
   }
   SCENERY.forEach(([path], k) => {
-    instanceModel(path, buckets[k])
+    instanceModel(path, buckets[k]!)
       .then((g) => group.add(g))
       .catch((err) => console.warn('[scenery] failed to load', path, err));
   });
@@ -130,7 +129,7 @@ function scenery(track: Track, count: number) {
 
 export function buildTrackMesh(track: Track): THREE.Group {
   const hw = track.halfWidth;
-  const wallAt = hw + CAR.barrierMargin;
+  const wallAt = track.barrierDist;
   const asphalt = new THREE.Color(0x3a3d44);
   const red = new THREE.Color(0xd63a2f);
   const white = new THREE.Color(0xf2f2f2);

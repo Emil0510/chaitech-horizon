@@ -29,8 +29,7 @@ function carPicker() {
     };
     return [c.id, b] as const;
   });
-  const sync = () =>
-    chips.forEach(([id, b]) => b.setAttribute('aria-checked', String(id === current)));
+  const sync = () => chips.forEach(([id, b]) => b.setAttribute('aria-checked', String(id === current)));
   sync();
   wrap.append(el('span', { className: 'picker-label', textContent: 'Car' }), ...chips.map(([, b]) => b));
   return wrap;
@@ -69,16 +68,18 @@ export function createScreens(scene: GameScene) {
       return {
         enter(root: HTMLElement) {
           const speed = el('div', { className: 'speed' }, el('b', { textContent: '0' }), ' km/h');
+          const lap = el('div', { className: 'lap' });
           const off = el('div', { className: 'tag off-track', textContent: 'OFF TRACK' });
-          off.hidden = true;
+          const wrong = el('div', { className: 'tag wrong-way', textContent: 'WRONG WAY' });
+          off.hidden = wrong.hidden = true;
           root.append(
-            el('div', { className: 'hud' }, speed, off),
+            el('div', { className: 'hud' }, wrong, off, lap, speed),
+            el('div', { className: 'hud-help' }, 'WASD / arrows to drive · ` debug overlay · Esc menu'),
             el(
               'div',
-              { className: 'hud-help' },
-              'WASD / arrows to drive · ` debug overlay · Esc menu',
+              { className: 'hud-menu' },
+              button('Menu', () => app.go('landing')),
             ),
-            el('div', { className: 'hud-menu' }, button('Menu', () => app.go('landing'))),
           );
           const speedNum = speed.querySelector('b')!;
           race = new OfflineRace(
@@ -86,7 +87,9 @@ export function createScreens(scene: GameScene) {
             DEFAULT_TRACK,
             (h) => {
               speedNum.textContent = String(h.speedKmh);
+              lap.textContent = `Lap ${h.lap}/${h.laps}`;
               off.hidden = !h.offTrack;
+              wrong.hidden = !h.wrongWay;
             },
             loadCarChoice(),
           );

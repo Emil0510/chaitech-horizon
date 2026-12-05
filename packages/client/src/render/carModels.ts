@@ -17,10 +17,10 @@ export const CAR_MODELS: CarModel[] = [
   { id: 'formula', name: 'Formula', file: 'car/race.glb', scale: 1.5, paintCell: 13 },
 ];
 
-export const DEFAULT_CAR = CAR_MODELS[0].id;
+export const DEFAULT_CAR = CAR_MODELS[0]!.id;
 
 export function carModel(id: string | undefined): CarModel {
-  return CAR_MODELS.find((c) => c.id === id) ?? CAR_MODELS[0];
+  return CAR_MODELS.find((c) => c.id === id) ?? CAR_MODELS[0]!;
 }
 
 // Remember the player's pick in this browser (a convenience; falls back to the default).

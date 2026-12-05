@@ -25,11 +25,7 @@ function luma(r: number, g: number, b: number) {
 
 const paintCache = new Map<string, Promise<THREE.Texture>>();
 
-export function paintedColormap(
-  source: THREE.Texture,
-  color: number,
-  cell: number,
-): Promise<THREE.Texture> {
+export function paintedColormap(source: THREE.Texture, color: number, cell: number): Promise<THREE.Texture> {
   const key = `${cell}:${color}`;
   let p = paintCache.get(key);
   if (!p) {
@@ -48,13 +44,13 @@ export function paintedColormap(
       const data = ctx.getImageData(x, y, w, h);
       const d = data.data;
       const mid = ((h / 2) * w + w / 2) * 4;
-      const refLuma = luma(d[mid], d[mid + 1], d[mid + 2]) || 1;
+      const refLuma = luma(d[mid]!, d[mid + 1]!, d[mid + 2]!) || 1;
       const c = new THREE.Color(color);
       const tr = c.r * 255;
       const tg = c.g * 255;
       const tb = c.b * 255;
       for (let i = 0; i < d.length; i += 4) {
-        const k = luma(d[i], d[i + 1], d[i + 2]) / refLuma;
+        const k = luma(d[i]!, d[i + 1]!, d[i + 2]!) / refLuma;
         d[i] = Math.min(255, tr * k);
         d[i + 1] = Math.min(255, tg * k);
         d[i + 2] = Math.min(255, tb * k);
@@ -98,11 +94,7 @@ export async function instanceModel(path: string, placements: Placement[]): Prom
       if ('metalness' in c) c.metalness = 0;
       return c;
     });
-    const im = new THREE.InstancedMesh(
-      mesh.geometry,
-      Array.isArray(mesh.material) ? mats : mats[0],
-      placements.length,
-    );
+    const im = new THREE.InstancedMesh(mesh.geometry, Array.isArray(mesh.material) ? mats : mats[0], placements.length);
     im.castShadow = true;
     im.receiveShadow = true;
     placements.forEach((p, i) => {

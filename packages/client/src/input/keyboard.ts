@@ -1,4 +1,4 @@
-import type { InputFrame } from '../shared-stub';
+import type { InputFrame } from '@chaitech/shared';
 
 // Keyboard sampler: WASD / arrows -> InputFrame. Steering ramps so tapping a key gives small
 // corrections instead of full lock (keyboards are digital).

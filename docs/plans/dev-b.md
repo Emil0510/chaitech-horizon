@@ -4,7 +4,7 @@ Folders: `packages/client`, `assets/`, `tracks/`.
 Goal: good-looking, responsive 3D game in the browser.
 
 ## B0 Client scaffold
-- [x] `packages/client`: Vite + TS + Three.js (uses `src/shared-stub` until `@chaitech/shared` lands)
+- [x] `packages/client`: Vite + TS + Three.js, imports `@chaitech/shared`
 - [x] Dev server on :5173 with `--host` for LAN, socket connects to `location.hostname:3000`
 - [x] Basic app shell: scenes/screens switcher (landing, lobby, race, results)
 - Done when: page opens and logs `hello` from the server (needs A0).
@@ -13,7 +13,7 @@ Goal: good-looking, responsive 3D game in the browser.
 - [x] Three.js scene: ground, lights, sky/fog, resize handling
 - [x] Load Kenney car glTF (credit in README), colour per player slot (palette block recoloured per slot)
 - [x] Keyboard input sampler (WASD/arrows) producing `InputFrame` (steer ramps in/out)
-- [x] Drive with `stepCar` locally: *temporary copy in `client/src/sim/tempPhysics.ts`, swap for shared A1*
+- [x] Drive with shared `stepCar` locally (offline lap counting via shared `advanceProgress`)
 - [x] Chase camera with smoothing, speed-based FOV
 - Done when: a car drives around a plain plane, feels fun. Report feel feedback to Dev A.
 
@@ -54,12 +54,6 @@ Goal: good-looking, responsive 3D game in the browser.
 - [ ] Name tags above cars
 - [ ] Second track
 - [ ] Performance: 60 fps on laptop, check draw calls
-
-## B1 notes for Dev A (contract + feel)
-- `CarState` needs `lateral` (sideways velocity) for drift; added to the client stub. Please add it to `shared/src/types.ts`.
-- `TrackDef` in the stub has a `grid` block (`firstRowOffset`, `rowSpacing`, `columnOffset`); `tracks/track01.json` uses it.
-- Spline: uniform Catmull-Rom, 16 samples per waypoint segment; checkpoint gate i sits at sample `checkpoints[i] * 16`. Client mesh uses this, so server must sample the same way or gates and edges won't line up.
-- Temp physics tunables in `client/src/sim/tempPhysics.ts` (`CAR`) feel OK as a starting point: 40 m/s top speed, 18 m/s² accel, grip 8/s, 6 m grass before the barrier. Feel free to copy into `shared/src/constants.ts`.
 
 ## Car choice (contract request)
 Players pick a car on the landing screen (`client/src/render/carModels.ts`: muscle, saloon, sport-sedan, offroader, formula). Cosmetic only, same physics. For B3, please add `car: string` to `PlayerInfo` and accept it in `room:create` / `room:join` so other players see the right model.

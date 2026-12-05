@@ -17,7 +17,7 @@ export class CarMesh {
   private pitch = 0;
 
   constructor(slot: number, carId?: string) {
-    const color = SLOT_COLORS[slot % SLOT_COLORS.length];
+    const color = SLOT_COLORS[slot % SLOT_COLORS.length]!;
     const def = carModel(carId);
     this.body = placeholderBody(color);
     this.root.add(this.body);

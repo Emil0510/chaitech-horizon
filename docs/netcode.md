@@ -19,8 +19,8 @@ Typed contract: `packages/shared/src/protocol.ts` (`ClientToServerEvents`, `Serv
 | `room:addBot` / `room:removeBot` | C->S | host only, lobby only |
 | `input` | C->S | `InputFrame` or `InputFrame[]` (max 10) `{seq, throttle, brake, steer}`, no ack |
 | `room:state` | S->C | `RoomState` `{code, hostId, phase, trackId, laps, players[], tracks[]}` on every change |
-| `snapshot` | S->C | `{tick, serverTime, phase, raceTimeMs, lastAckSeq, cars:[{id,x,z,heading,speed,slip,lap,cp,place,finished}]}` at 20 Hz |
-| `race:event` | S->C | `countdown {value}`, `go`, `lap {playerId, lap, lapTimeMs}`, `finish {playerId, place, totalTimeMs}`, `timeout-started {endsInMs}`, `results {results}`, `player-left` |
+| `snapshot` | S->C | `{tick, serverTime, phase, raceTimeMs, lastAckSeq, cars:[{id,x,z,heading,speed,slip,lap,cp,place,finished,damage,condition}]}` at 20 Hz |
+| `race:event` | S->C | `countdown {value}`, `go`, `lap {playerId, lap, lapTimeMs}`, `finish {playerId, place, totalTimeMs}`, `timeout-started {endsInMs}`, `results {results}`, `player-left`, `crash {playerId, with, zone, speed, severity, x, z}`, `part-detached {playerId, debris, raceTimeMs}` |
 
 Error codes (`ErrorCode`): `INVALID_NAME`, `INVALID_CODE`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `NAME_TAKEN`, `RACE_IN_PROGRESS`, `ALREADY_IN_ROOM`, `NOT_IN_ROOM`, `NOT_HOST`, `WRONG_PHASE`, `UNKNOWN_TRACK`, `NOT_ENOUGH_PLAYERS`, `BAD_REQUEST`. Each comes with a human `message` for toasts.
 
@@ -38,6 +38,14 @@ Error codes (`ErrorCode`): `INVALID_NAME`, `INVALID_CODE`, `ROOM_NOT_FOUND`, `RO
 2. On snapshot: drop stored inputs with `seq <= lastAckSeq`, take own car from the snapshot, `replayInputs(serverCar, remaining, TICK_DT, track)`.
 3. If the error to the current prediction is small, smooth it out over a few frames; if large (> ~3 m), snap.
 Only predict during `racing`.
+
+## Damage and debris (client, see ADR-0006)
+- Prediction must use the car's damaged handling: `stepCar(state, input, TICK_DT, track, handlingFromDamage(myCar.damage))`, same for `replayInputs`.
+- Car model: hide the mesh of `CAR_PARTS[i]` when `damage.parts[i] <= 0`; dent/bend the rest by `1 - damage.parts[i]`.
+- `crash`: sound, camera shake, sparks at `x, z`, scaled by `severity`.
+- `part-detached`: spawn a box of `CAR_PARTS[i].size` from `debris`, call `stepDebris(d, TICK_DT, track)` every client tick,
+  render with `mesh.rotation.set(pitch, yaw, roll, 'YXZ')` and opacity `debrisOpacity(d)`, remove when `isDebrisExpired(d)` (15 s).
+  If the event arrives late, `advanceDebris(d, raceTimeNow - raceTimeMs, TICK_DT, track)` first.
 
 ## Interpolation
 Buffer the last ~3 snapshots per remote car, render at `now - INTERPOLATION_DELAY_MS` (100 ms), lerp position, slerp heading.

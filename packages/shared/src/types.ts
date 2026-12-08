@@ -6,6 +6,9 @@
 //   so a mesh whose model faces +Z can use `mesh.rotation.y = heading`.
 // - Steering +1 = turn right = heading decreases.
 
+import type { CarDamage, ImpactZone } from './damage';
+import type { Debris } from './debris';
+
 /** One sampled input. Sent by the client once per client tick (60 Hz), possibly batched. */
 export interface InputFrame {
   /** Monotonically increasing per client, starts at 1. */
@@ -61,6 +64,13 @@ export interface CarSnapshot extends CarState {
   /** 1-based race position. */
   place: number;
   finished: boolean;
+  /**
+   * Crash damage. Hide parts with damage.parts[i] <= 0 (CAR_PARTS[i]) on the car model; dent/deform
+   * the rest by (1 - health). Prediction: stepCar(..., handlingFromDamage(damage)).
+   */
+  damage: CarDamage;
+  /** 0..1 overall body condition for the HUD (1 = like new). */
+  condition: number;
 }
 
 /** Sent by the server at SNAPSHOT_RATE to each player. */
@@ -122,4 +132,24 @@ export type RaceEvent =
   /** First car finished: the race ends for everybody in `endsInMs`. */
   | { type: 'timeout-started'; endsInMs: number }
   | { type: 'results'; results: RaceResult[] }
-  | { type: 'player-left'; playerId: string; name: string };
+  | { type: 'player-left'; playerId: string; name: string }
+  /**
+   * A hit that did damage (for sound, camera shake, sparks at x/z).
+   * `with` = the other car's id, or null for the barrier. severity = damage dealt (1 ~ tears off a bumper).
+   */
+  | {
+      type: 'crash';
+      playerId: string;
+      with: string | null;
+      zone: ImpactZone;
+      speed: number;
+      severity: number;
+      x: number;
+      z: number;
+    }
+  /**
+   * A body part came off. Spawn a loose piece from `debris` and run stepDebris on it every TICK_DT;
+   * it falls, bounces, comes to rest and disappears after DEBRIS.lifetimeMs (15 s).
+   * `raceTimeMs` = when it came off (fast-forward with advanceDebris if the event arrives late).
+   */
+  | { type: 'part-detached'; playerId: string; debris: Debris; raceTimeMs: number };

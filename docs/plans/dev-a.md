@@ -55,5 +55,12 @@ Goal: authoritative, deterministic race simulation that Dev B's client can predi
 - [x] Optional: simple bots using same `stepCar` (`room:addBot`)
 - [x] README run instructions for LAN play
 
+## A7 Crash damage (added, ADR-0006)
+- [x] Damage zones + detachable parts, damage from barrier and car-car hits, per-source cooldown
+- [x] Handling gets worse with damage (top speed, accel, grip, steering pull); repaired each race
+- [x] `crash` / `part-detached` events, damage in snapshots
+- [x] Deterministic falling debris (`stepDebris`): tumble, bounce, slide, lie flat, 15 s lifetime
+- [ ] Dev B: car model with named part meshes, debris rendering, crash sound/sparks (see netcode.md)
+
 ## Needs from Dev B
 Track JSON (B2), feedback on feel (B1/B4), review on any `shared` change.

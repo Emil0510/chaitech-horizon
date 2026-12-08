@@ -48,7 +48,7 @@ Health check: open http://localhost:3000 (shows rooms/players count).
 - [Roadmap](docs/roadmap.md)
 - [Team plan: Dev A / Dev B](docs/plans/README.md)
 - [Open questions](docs/open-questions.md)
-- [Decisions (ADRs)](docs/decisions/) (0001-0005)
+- [Decisions (ADRs)](docs/decisions/) (0001-0006)
 - [Glossary](docs/glossary.md)
 
 ## Credits

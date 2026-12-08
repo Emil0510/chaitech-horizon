@@ -4,7 +4,9 @@
 
 import {
   COUNTDOWN_SECONDS,
+  DAMAGE,
   EV,
+  FULL_HANDLING,
   FINISH_TIMEOUT_MS,
   INPUT_BATCH_MAX,
   INPUT_BURST,
@@ -19,17 +21,25 @@ import {
   TICK_RATE,
   TICKS_PER_SNAPSHOT,
   advanceProgress,
+  applyImpact,
   botInput,
+  carCondition,
+  collideCars,
   createCar,
+  createDamage,
+  createDebris,
   createProgress,
+  handlingFromDamage,
+  impactZone,
   rankCars,
-  resolveCarCollisions,
   sanitizeInput,
-  stepCar,
+  stepCarDetailed,
   type Ack,
+  type CarDamage,
   type CarSnapshot,
   type CarState,
   type ErrorCode,
+  type Handling,
   type InputFrame,
   type RaceEvent,
   type RaceProgress,
@@ -38,6 +48,7 @@ import {
   type RoomState,
   type Snapshot,
   type Track,
+  type WallHit,
 } from '@chaitech/shared';
 import type { TrackRegistry } from './tracks';
 
@@ -64,6 +75,11 @@ export interface Player {
   tokensAt: number;
   botLane: number;
   botSkill: number;
+  damage: CarDamage;
+  /** Derived from damage; cached because stepCar needs it every step. */
+  handling: Handling;
+  /** Hit source ('wall' or other car id) -> tick until which new hits from it are ignored. */
+  hitCooldown: Map<string, number>;
 }
 
 export type Result = Ack;
@@ -72,6 +88,7 @@ const OK: Result = { ok: true };
 
 const COUNTDOWN_TICKS = COUNTDOWN_SECONDS * TICK_RATE;
 const FINISH_TIMEOUT_TICKS = Math.round((FINISH_TIMEOUT_MS / 1000) * TICK_RATE);
+const HIT_COOLDOWN_TICKS = Math.round((DAMAGE.impactCooldownMs / 1000) * TICK_RATE);
 
 export class Room {
   phase: RoomPhase = 'lobby';
@@ -156,6 +173,9 @@ export class Room {
       tokensAt: this.now(),
       botLane: ((slot % 3) - 1) * 2,
       botSkill: 0.8 + 0.05 * slot,
+      damage: createDamage(),
+      handling: FULL_HANDLING,
+      hitCooldown: new Map(),
     });
     if (!this.hostId && !isBot) this.hostId = id;
     this.broadcastState();
@@ -243,6 +263,10 @@ export class Room {
       const g = this.track.grid[p.slot]!;
       p.car = createCar(g.x, g.z, g.heading);
       p.progress = createProgress();
+      // Every race starts with a repaired car.
+      p.damage = createDamage();
+      p.handling = FULL_HANDLING;
+      p.hitCooldown.clear();
       this.ackAll(p);
     }
     this.firstFinishTick = null;
@@ -310,13 +334,20 @@ export class Room {
   private simulate(): void {
     const players = this.sortedPlayers();
     const before = players.map((p) => ({ x: p.car.x, z: p.car.z }));
+    const walls = new Map<Player, WallHit>();
+    const drive = (p: Player, input: Parameters<typeof stepCarDetailed>[1]) => {
+      const r = stepCarDetailed(p.car, input, TICK_DT, this.track, p.handling);
+      p.car = r.state;
+      const prev = walls.get(p);
+      if (r.wall && (!prev || r.wall.speed > prev.speed)) walls.set(p, r.wall);
+    };
 
     for (const p of players) {
       if (p.isBot) {
         const input = p.progress.finished
           ? { throttle: 0, brake: 0.5, steer: 0 }
           : botInput(this.track, p.car, { skill: p.botSkill, laneOffset: p.botLane });
-        p.car = stepCar(p.car, input, TICK_DT, this.track);
+        drive(p, input);
         continue;
       }
       // Input-driven: one queued frame = one physics step, exactly like the client's
@@ -330,14 +361,23 @@ export class Room {
       );
       for (let i = 0; i < steps; i++) {
         const f = p.queue.shift()!;
-        p.car = stepCar(p.car, f, TICK_DT, this.track);
+        drive(p, f);
         p.lastAckSeq = f.seq;
       }
     }
 
+    // --- Crashes: barrier hits and car-car hits damage the car ---
+    for (const [p, w] of walls) this.applyHit(p, null, w.nx, w.nz, w.speed, w.x, w.z);
     if (players.length > 1) {
-      const resolved = resolveCarCollisions(players.map((p) => p.car));
-      players.forEach((p, i) => (p.car = resolved[i]!));
+      const { cars, impacts } = collideCars(players.map((p) => p.car));
+      players.forEach((p, i) => (p.car = cars[i]!));
+      for (const hit of impacts) {
+        const a = players[hit.a]!;
+        const b = players[hit.b]!;
+        // Both cars take the full closing speed, each on the side facing the other.
+        this.applyHit(a, b.id, hit.nx, hit.nz, hit.speed, hit.x, hit.z);
+        this.applyHit(b, a.id, -hit.nx, -hit.nz, hit.speed, hit.x, hit.z);
+      }
     }
 
     const t = this.raceTimeMs;
@@ -360,6 +400,38 @@ export class Room {
     });
 
     this.checkRaceEnd();
+  }
+
+  /**
+   * Damage `p` from a hit. (dirX, dirZ) = unit direction from the car towards the hit.
+   * `other` = the other car's id, or null for the barrier.
+   */
+  private applyHit(p: Player, other: string | null, dirX: number, dirZ: number, speed: number, x: number, z: number) {
+    const source = other ?? 'wall';
+    if ((p.hitCooldown.get(source) ?? 0) > this.tick) return;
+    const zone = impactZone(p.car, dirX, dirZ);
+    const res = applyImpact(p.damage, zone, speed);
+    if (res.amount <= 0) return;
+    p.hitCooldown.set(source, this.tick + HIT_COOLDOWN_TICKS);
+    p.damage = res.damage;
+    p.handling = handlingFromDamage(p.damage);
+    this.broadcastEvent({
+      type: 'crash',
+      playerId: p.id,
+      with: other,
+      zone,
+      speed,
+      severity: res.amount,
+      x,
+      z,
+    });
+    const t = this.raceTimeMs;
+    for (const idx of res.detached) {
+      const seed =
+        (Math.imul(this.tick, 73856093) ^ Math.imul(p.slot + 1, 19349663) ^ Math.imul(idx + 1, 83492791)) >>> 0;
+      const debris = createDebris(p.car, idx, dirX, dirZ, seed, `${this.tick}-${p.slot}-${idx}`);
+      this.broadcastEvent({ type: 'part-detached', playerId: p.id, debris, raceTimeMs: t });
+    }
   }
 
   private checkRaceEnd(): void {
@@ -416,6 +488,8 @@ export class Room {
       cp: p.progress.nextCp,
       place: places.get(p.id)!,
       finished: p.progress.finished,
+      damage: { parts: [...p.damage.parts], zones: [...p.damage.zones] as CarDamage['zones'] },
+      condition: carCondition(p.damage),
     }));
   }
 

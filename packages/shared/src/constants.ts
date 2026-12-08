@@ -82,3 +82,39 @@ export const TRACK_SAMPLES_PER_SEGMENT = 16;
 export const GRID_ROW_SPACING = 7;
 /** Distance from the start line to the first grid row, m. */
 export const GRID_FIRST_ROW_OFFSET = 6;
+
+// --- Damage (see damage.ts) ---------------------------------------------------
+export const DAMAGE = {
+  /** Impacts slower than this (m/s, along the hit normal) do no damage: parking bumps, scraping. */
+  minImpactSpeed: 4,
+  /** Impact speed above the minimum that deals 1.0 damage. A ~22 m/s head-on hit tears off a bumper. */
+  speedForFullDamage: 18,
+  /** A car ignores new hits from the same source (wall / same car) for this long. */
+  impactCooldownMs: 300,
+  /** Zone damage at which that zone's effect on handling is maxed out. */
+  zoneDamageForMaxEffect: 3,
+  /** Worst-case handling, fully wrecked (keeps the car drivable). */
+  minMaxSpeedMul: 0.65,
+  minAccelMul: 0.6,
+  minGripMul: 0.75,
+  maxSteerBias: 0.1,
+} as const;
+
+// --- Debris (falling car parts, see debris.ts) ---------------------------------
+export const DEBRIS = {
+  /** Pieces disappear this long after they came off. */
+  lifetimeMs: 15_000,
+  /** Clients fade pieces out over the last part of their life. */
+  fadeMs: 1_000,
+  gravity: 9.81,
+  /** Bounce: fraction of vertical speed kept. */
+  restitution: 0.28,
+  /** Ground friction on sliding pieces, 1/s. */
+  groundFriction: 3.5,
+  /** Spin damping on the ground, 1/s. */
+  groundSpinDamping: 4,
+  airDrag: 0.05,
+  /** Below these the piece is at rest and stops simulating. */
+  restSpeed: 0.12,
+  restSpin: 0.25,
+} as const;

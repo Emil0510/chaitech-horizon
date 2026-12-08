@@ -8,3 +8,5 @@ export * from './race';
 export * from './bot';
 export * from './validation';
 export * from './tracks';
+export * from './damage';
+export * from './debris';

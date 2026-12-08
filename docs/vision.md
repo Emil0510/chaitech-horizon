@@ -9,7 +9,7 @@ Open a browser tab, enter a room code, race friends 3 laps on a small 3D track.
 - Small, readable codebase we can extend.
 
 ## Non-goals (v1)
-- Realistic physics, damage, car tuning
+- Realistic physics, car tuning (arcade crash damage was added on request, see ADR-0006)
 - Matchmaking, accounts, persistence, leaderboards
 - Public hosting / anti-cheat (localhost/LAN only)
 - Mobile controls
